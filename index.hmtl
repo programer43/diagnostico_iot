@@ -26,22 +26,22 @@
             <div class="integrantes">
 
                 <div class="tarjeta">
-                    <h3>Integrante 1</h3>
+                    <h3>Marlon Rosero</h3>
                     <p>Ingeniería Electrónica</p>
                 </div>
 
                 <div class="tarjeta">
-                    <h3>Integrante 2</h3>
+                    <h3>Kevin Rodriguez</h3>
                     <p>Ingeniería Electrónica</p>
                 </div>
 
                 <div class="tarjeta">
-                    <h3>Integrante 3</h3>
+                    <h3>Carlos Rodriguez</h3>
                     <p>Ingeniería Electrónica</p>
                 </div>
 
                 <div class="tarjeta">
-                    <h3>Integrante 4</h3>
+                    <h3>Daniel Mina</h3>
                     <p>Ingeniería Electrónica</p>
                 </div>
 
@@ -51,39 +51,70 @@
 
 
         <section>
+
             <h2>Programa académico</h2>
 
             <p>
                 Somos estudiantes del programa de Ingeniería Electrónica,
-                enfocados en el aprendizaje y aplicación de nuevas tecnologías
-                relacionadas con electrónica, automatización e Internet de las
-                Cosas.
+                interesados en la aplicación de tecnologías relacionadas
+                con electrónica, automatización e Internet de las Cosas.
             </p>
 
         </section>
 
 
         <section>
+
             <h2>Propuesta de proyecto</h2>
 
             <div class="proyecto">
 
-                <h3>Proyecto IoT</h3>
+                <h3>Sistema de Parqueadero Inteligente IoT</h3>
 
                 <p>
-                    Nuestro equipo se encuentra evaluando una propuesta basada
-                    en Internet de las Cosas que permita utilizar sensores,
-                    dispositivos electrónicos y comunicación a través de
-                    Internet para solucionar una necesidad del entorno.
+                    Se propone desarrollar un prototipo de parqueadero
+                    inteligente compuesto inicialmente por cuatro espacios
+                    de estacionamiento, utilizando sensores ultrasónicos
+                    para detectar la presencia de vehículos.
                 </p>
 
                 <p>
-                    La propuesta definitiva será seleccionada teniendo en cuenta
-                    su utilidad, viabilidad y aplicación dentro de la Ingeniería
-                    Electrónica.
+                    La información obtenida por los sensores será enviada
+                    a un sistema IoT que permitirá visualizar mediante un
+                    dashboard cuáles espacios se encuentran disponibles
+                    y cuáles están ocupados.
+                </p>
+
+                <p>
+                    Cuando un espacio sea ocupado, el sistema iniciará
+                    automáticamente un contador de tiempo. Al retirarse
+                    el vehículo, se calculará el tiempo total de permanencia
+                    y un valor estimado de cobro de acuerdo con una tarifa
+                    por hora previamente configurada.
+                </p>
+
+                <p>
+                    El dashboard permitirá además administrar los espacios
+                    del parqueadero y configurar parámetros básicos del
+                    sistema.
                 </p>
 
             </div>
+
+        </section>
+
+
+        <section>
+
+            <h2>Objetivo del proyecto</h2>
+
+            <p>
+                Diseñar e implementar un prototipo de parqueadero inteligente
+                basado en Internet de las Cosas que permita detectar la
+                disponibilidad de espacios en tiempo real, registrar el
+                tiempo de ocupación y calcular un valor estimado de cobro
+                según el tiempo de permanencia de cada vehículo.
+            </p>
 
         </section>
 
