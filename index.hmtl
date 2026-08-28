@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Aplicaciones IoT</title>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Aplicaciones IoT</h1>
+        <p>Ingeniería Electrónica</p>
+    </header>
+
+
+    <main>
+
+        <section>
+            <h2>Integrantes</h2>
+
+            <div class="integrantes">
+
+                <div class="tarjeta">
+                    <h3>Integrante 1</h3>
+                    <p>Ingeniería Electrónica</p>
+                </div>
+
+                <div class="tarjeta">
+                    <h3>Integrante 2</h3>
+                    <p>Ingeniería Electrónica</p>
+                </div>
+
+                <div class="tarjeta">
+                    <h3>Integrante 3</h3>
+                    <p>Ingeniería Electrónica</p>
+                </div>
+
+                <div class="tarjeta">
+                    <h3>Integrante 4</h3>
+                    <p>Ingeniería Electrónica</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section>
+            <h2>Programa académico</h2>
+
+            <p>
+                Somos estudiantes del programa de Ingeniería Electrónica,
+                enfocados en el aprendizaje y aplicación de nuevas tecnologías
+                relacionadas con electrónica, automatización e Internet de las
+                Cosas.
+            </p>
+
+        </section>
+
+
+        <section>
+            <h2>Propuesta de proyecto</h2>
+
+            <div class="proyecto">
+
+                <h3>Proyecto IoT</h3>
+
+                <p>
+                    Nuestro equipo se encuentra evaluando una propuesta basada
+                    en Internet de las Cosas que permita utilizar sensores,
+                    dispositivos electrónicos y comunicación a través de
+                    Internet para solucionar una necesidad del entorno.
+                </p>
+
+                <p>
+                    La propuesta definitiva será seleccionada teniendo en cuenta
+                    su utilidad, viabilidad y aplicación dentro de la Ingeniería
+                    Electrónica.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+        <p>Aplicaciones IoT - Ingeniería Electrónica</p>
+    </footer>
+
+</body>
+
+</html>
