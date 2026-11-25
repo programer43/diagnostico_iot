@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parqueadero Inteligente IoT</title>
+<style>
+  body{font-family:Arial,sans-serif;background:#0d1117;color:#e6edf3;margin:0;padding:20px;text-align:center}
+  h1{font-size:1.3rem;margin:10px 0 20px}
+  .card{max-width:340px;margin:0 auto;padding:24px;border-radius:16px;background:#161b22;border:2px solid #30363d}
+  .card.libre{border-color:#2ea043}
+  .card.ocupado{border-color:#da3633}
+  .estado{font-size:1.8rem;font-weight:bold;margin:10px 0}
+  .libre .estado{color:#3fb950}
+  .ocupado .estado{color:#f85149}
+  .dist{font-size:2.2rem}
+  .meta{color:#8b949e;font-size:.85rem;margin-top:12px}
+</style>
+</head>
+<body>
+  <h1>Monitor de Parqueadero Inteligente</h1>
+  <div id="card" class="card">
+    <div>Puesto 1</div>
+    <div id="estado" class="estado">Cargando...</div>
+    <div class="dist"><span id="dist">--</span> cm</div>
+    <div id="meta" class="meta">Última actualización: --</div>
+  </div>
+
+<script>
+  // Sensor ultrasónico del Puesto 1 (ID 204, clave "avg")
+  const API_URL = "https://cygnus.uniajc.edu.co/appis/ldispositivo.php?id=204&c=avg";
+  const DISTANCIA_OCUPADO = 20;   // cm, igual que en el ESP32
+  const REFRESCO_MS = 3000;
+
+  async function actualizar() {
+    const card = document.getElementById("card");
+    try {
+      const resp = await fetch(API_URL + "&t=" + Date.now(), { cache: "no-store" });
+      const texto = (await resp.text()).trim();
+      const d = parseFloat(texto);
+      if (isNaN(d)) throw new Error(texto);
+
+      const ocupado = d < DISTANCIA_OCUPADO;
+      card.className = "card " + (ocupado ? "ocupado" : "libre");
+      document.getElementById("estado").textContent = ocupado ? "OCUPADO" : "DISPONIBLE";
+      document.getElementById("dist").textContent = d.toFixed(1);
+      document.getElementById("meta").textContent =
+        "Última actualización: " + new Date().toLocaleTimeString("es-CO");
+    } catch (e) {
+      card.className = "card";
+      document.getElementById("estado").textContent = "Sin datos";
+      document.getElementById("meta").textContent = "Error al leer el sensor";
+    }
+  }
+
+  actualizar();
+  setInterval(actualizar, REFRESCO_MS);
+</script>
+</body>
+</html>
