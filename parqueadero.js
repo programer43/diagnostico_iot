@@ -5,6 +5,7 @@
    CONSTANTES (aquí se ajusta lo básico)
    ===================================================================== */
 const BASE      = 'https://cygnus.uniajc.edu.co/appis/ldispositivo.php';
+const UMBRAL_OCUPADO = 30;  // cm. Distancia (o menos) a la que un espacio se considera OCUPADO. Para cambiarlo: editar aqui y subir el archivo.
 const SIN_ECO   = 400;   // valor que envía el ESP32 cuando el ultrasónico no recibe eco
 const ESCALA    = 200;   // cm que representa la barra de cada tarjeta
 const MAX_HIST  = 40;    // lecturas que guarda la gráfica
@@ -14,7 +15,7 @@ const KEY       = 'smartpark_cfg_v1';
 const PALETA    = ['#2dd4bf','#f5b82e','#a78bfa','#f472b6','#60a5fa','#fb923c','#34d399','#e879f9'];
 
 const DEFAULTS = () => ({
-  umbral: 30,
+  umbral: UMBRAL_OCUPADO,
   intervalo: 3,
   demo: false,
   tema: 'dark',
@@ -33,7 +34,6 @@ const clone = o => JSON.parse(JSON.stringify(o));
 
 function normEsp(e, i){
   e = e || {};
-  const u = (e.umbral === null || e.umbral === undefined || e.umbral === '' || isNaN(Number(e.umbral))) ? null : Number(e.umbral);
   return {
     nombre: String(e.nombre || ('Espacio ' + (i + 1))),
     tipo:   e.tipo === 'binario' ? 'binario' : 'distancia',
@@ -42,7 +42,7 @@ function normEsp(e, i){
     irOn:   !!e.irOn,
     irId:   (e.irId === undefined || e.irId === null) ? '' : String(e.irId).trim(),
     irClave:String(e.irClave || '').trim(),
-    umbral: u
+    umbral: null   // el umbral es unico y fijo (UMBRAL_OCUPADO)
   };
 }
 
@@ -52,7 +52,6 @@ function cargar(){
     const raw = localStorage.getItem(KEY);
     if(raw){
       const o = JSON.parse(raw);
-      if(typeof o.umbral === 'number' && o.umbral > 0) d.umbral = o.umbral;
       if(typeof o.intervalo === 'number' && o.intervalo >= 1) d.intervalo = o.intervalo;
       if(typeof o.demo === 'boolean') d.demo = o.demo;
       if(o.tema === 'light' || o.tema === 'dark') d.tema = o.tema;
@@ -399,7 +398,6 @@ function cerrarCfg(){
 }
 
 function renderForm(){
-  $('#umbR').value = Math.min(200, draft.umbral); $('#umbN').value = draft.umbral;
   $('#intN').value = draft.intervalo;
   $('#cantN').textContent = draft.espacios.length;
   $('#demo').checked = draft.demo;
@@ -421,7 +419,6 @@ function renderForm(){
         <div class="full onlyd"><label class="chk"><input type="checkbox" data-f="irOn" ${e.irOn ? 'checked' : ''}> Sensor infrarrojo asociado</label></div>
         <div class="irf onlyd"><label>ID infrarrojo</label><input type="text" inputmode="numeric" data-f="irId" value="${esc(e.irId)}"></div>
         <div class="irf onlyd"><label>Clave infrarrojo</label><input type="text" data-f="irClave" value="${esc(e.irClave)}"></div>
-        <div class="full onlyd"><label>Umbral propio (cm, opcional · vacío = usa el general)</label><input type="number" min="1" max="400" data-f="umbral" value="${e.umbral === null ? '' : e.umbral}"></div>
       </div>
     </details>`).join('');
 }
@@ -435,8 +432,6 @@ $('#cerrar').addEventListener('click', cerrarCfg);
 overlay.addEventListener('click', cerrarCfg);
 document.addEventListener('keydown', ev => { if(ev.key === 'Escape') cerrarCfg(); });
 
-$('#umbR').addEventListener('input', ev => { draft.umbral = Number(ev.target.value); $('#umbN').value = ev.target.value; });
-$('#umbN').addEventListener('input', ev => { const v = Number(ev.target.value); draft.umbral = v; if(v >= 5 && v <= 200) $('#umbR').value = v; });
 $('#intN').addEventListener('input', ev => { draft.intervalo = Number(ev.target.value); });
 $('#demo').addEventListener('change', ev => { draft.demo = ev.target.checked; });
 
@@ -480,12 +475,11 @@ $('#reset').addEventListener('click', () => {
 });
 
 $('#guardar').addEventListener('click', () => {
-  const u = Number(draft.umbral), it = Number(draft.intervalo);
-  if(!(u >= 1 && u <= 400)){ toast('Umbral inválido (1 a 400 cm)', true); return; }
+  const it = Number(draft.intervalo);
   if(!(it >= 1 && it <= 60)){ toast('Intervalo inválido (1 a 60 s)', true); return; }
   const prev = cfg;
   cfg = {
-    umbral: u, intervalo: it, demo: !!draft.demo, tema: draft.tema,
+    umbral: UMBRAL_OCUPADO, intervalo: it, demo: !!draft.demo, tema: draft.tema,
     espacios: draft.espacios.slice(0, MAX_ESP).map(normEsp)
   };
   demoSt = [];
