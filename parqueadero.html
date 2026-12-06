@@ -15,6 +15,10 @@
   .ocupado .estado{color:#f85149}
   .dist{font-size:2.2rem}
   .meta{color:#8b949e;font-size:.85rem;margin-top:12px}
+  .ir{color:#8b949e;font-size:1rem;margin-top:10px}
+  .ir.on{color:#d29922;font-weight:bold}
+  .led{display:inline-block;width:14px;height:14px;border-radius:50%;background:#30363d;margin-right:8px;vertical-align:middle;transition:background .2s,box-shadow .2s}
+  .ir.on .led{background:#f0b429;box-shadow:0 0 10px 3px #f0b429}
 </style>
 </head>
 <body>
@@ -23,14 +27,17 @@
     <div>Puesto 1</div>
     <div id="estado" class="estado">Cargando...</div>
     <div class="dist"><span id="dist">--</span> cm</div>
+    <div id="ir" class="ir"><span class="led"></span>Infrarrojo: <span id="irEstado">--</span></div>
     <div id="meta" class="meta">Última actualización: --</div>
   </div>
 
 <script>
   // Sensor ultrasónico del Puesto 1 (ID 204, clave "avg")
   const API_URL = "https://cygnus.uniajc.edu.co/appis/ldispositivo.php?id=204&c=avg";
-  const DISTANCIA_OCUPADO = 20;   // cm, igual que en el ESP32
+  const DISTANCIA_OCUPADO = 30;   // cm, igual que en el ESP32
   const REFRESCO_MS = 3000;
+  // Infrarrojo (ID 260, clave "ir"): 1 = detecta, 0 = no detecta
+  const IR_URL = "https://cygnus.uniajc.edu.co/appis/ldispositivo.php?id=260&c=ir";
 
   async function actualizar() {
     const card = document.getElementById("card");
@@ -53,8 +60,26 @@
     }
   }
 
+  async function actualizarIR() {
+    const cont = document.getElementById("ir");
+    const el = document.getElementById("irEstado");
+    try {
+      const resp = await fetch(IR_URL + "&t=" + Date.now(), { cache: "no-store" });
+      const v = parseFloat((await resp.text()).trim());
+      if (isNaN(v)) throw new Error("sin dato");
+      const detecta = v >= 1;
+      cont.className = "ir" + (detecta ? " on" : "");
+      el.textContent = detecta ? "DETECTA VEHÍCULO" : "sin detección";
+    } catch (e) {
+      cont.className = "ir";
+      el.textContent = "--";
+    }
+  }
+
   actualizar();
+  actualizarIR();
   setInterval(actualizar, REFRESCO_MS);
+  setInterval(actualizarIR, REFRESCO_MS);
 </script>
 </body>
 </html>
