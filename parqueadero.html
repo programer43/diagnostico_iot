@@ -1,85 +1,108 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-tema="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Parqueadero Inteligente IoT</title>
-<style>
-  body{font-family:Arial,sans-serif;background:#0d1117;color:#e6edf3;margin:0;padding:20px;text-align:center}
-  h1{font-size:1.3rem;margin:10px 0 20px}
-  .card{max-width:340px;margin:0 auto;padding:24px;border-radius:16px;background:#161b22;border:2px solid #30363d}
-  .card.libre{border-color:#2ea043}
-  .card.ocupado{border-color:#da3633}
-  .estado{font-size:1.8rem;font-weight:bold;margin:10px 0}
-  .libre .estado{color:#3fb950}
-  .ocupado .estado{color:#f85149}
-  .dist{font-size:2.2rem}
-  .meta{color:#8b949e;font-size:.85rem;margin-top:12px}
-  .ir{color:#8b949e;font-size:1rem;margin-top:10px}
-  .ir.on{color:#d29922;font-weight:bold}
-  .led{display:inline-block;width:14px;height:14px;border-radius:50%;background:#30363d;margin-right:8px;vertical-align:middle;transition:background .2s,box-shadow .2s}
-  .ir.on .led{background:#f0b429;box-shadow:0 0 10px 3px #f0b429}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartPark IoT · Parqueadero inteligente</title>
+<link rel="stylesheet" href="parqueadero.css">
 </head>
 <body>
-  <h1>Monitor de Parqueadero Inteligente</h1>
-  <div id="card" class="card">
-    <div>Puesto 1</div>
-    <div id="estado" class="estado">Cargando...</div>
-    <div class="dist"><span id="dist">--</span> cm</div>
-    <div id="ir" class="ir"><span class="led"></span>Infrarrojo: <span id="irEstado">--</span></div>
-    <div id="meta" class="meta">Última actualización: --</div>
+
+<!-- Símbolo del carro (vista cenital) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="car" viewBox="0 0 60 110">
+    <rect x="6" y="4" width="48" height="102" rx="20" fill="currentColor"/>
+    <rect x="14" y="26" width="32" height="16" rx="5" fill="rgba(0,0,0,.38)"/>
+    <rect x="12" y="44" width="36" height="18" rx="3" fill="rgba(255,255,255,.22)"/>
+    <rect x="14" y="66" width="32" height="24" rx="5" fill="rgba(0,0,0,.30)"/>
+  </symbol>
+</defs></svg>
+
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>
+    </div>
+    <div class="titulo">
+      <h1>Smart<b>Park</b> IoT <span class="chip">UNIAJC · CYGNUS</span></h1>
+      <p>Parqueadero inteligente · Monitoreo en tiempo real de sensores ESP32</p>
+    </div>
+    <div class="spacer"></div>
+    <div class="pill" id="pill"><span class="dot"></span><span id="pillTxt">Conectando…</span><span class="sep">|</span><small id="ultAct">—</small></div>
+    <button class="ibtn" id="btnTema" title="Cambiar tema" aria-label="Cambiar tema">☾</button>
+    <button class="ibtn" id="btnCfg" title="Configuración" aria-label="Abrir configuración">⚙</button>
+  </header>
+
+  <section class="kpis" id="kpis">
+    <div class="kpi" style="--c:var(--acento)"><div class="ic">P</div><div><small>Total de espacios</small><strong id="kTotal">0</strong></div></div>
+    <div class="kpi" style="--c:var(--libre)"><div class="ic">✓</div><div><small>Espacios libres</small><strong id="kLibres">0</strong></div></div>
+    <div class="kpi" style="--c:var(--ocupado)"><div class="ic"><svg><use href="#car"/></svg></div><div><small>Espacios ocupados</small><strong id="kOcup">0</strong></div></div>
+    <div class="kpi" style="--c:var(--nodata)"><div class="ic">!</div><div><small>Sin conexión</small><strong id="kOff">0</strong></div></div>
+    <div class="kpi" style="--c:var(--ir)"><div class="ic">%</div><div><small>Ocupación</small><strong id="kPct">--</strong><div class="bar"><i id="kBar"></i></div></div></div>
+  </section>
+
+  <div class="main">
+    <section>
+      <div class="sec-t"><h2>Estado de los espacios</h2><small id="subUmbral"></small></div>
+      <div class="cards" id="spaces"></div>
+    </section>
+    <aside class="plano">
+      <div class="sec-t"><h2>Plano del parqueadero</h2><small>vista cenital</small></div>
+      <div class="lote">
+        <div class="slots" id="slots"></div>
+        <div class="via"><div class="flecha">↑</div><div class="dash"><i></i><i></i><i></i><i></i><i></i></div></div>
+      </div>
+      <div class="leyenda">
+        <span style="--c:var(--libre)">Libre</span>
+        <span style="--c:var(--ocupado)">Ocupado</span>
+        <span style="--c:var(--nodata)">Sin conexión</span>
+      </div>
+    </aside>
   </div>
 
-<script>
-  // Sensor ultrasónico del Puesto 1 (ID 204, clave "avg")
-  const API_URL = "https://cygnus.uniajc.edu.co/appis/ldispositivo.php?id=204&c=avg";
-  const DISTANCIA_OCUPADO = 30;   // cm, igual que en el ESP32
-  const REFRESCO_MS = 3000;
-  // Infrarrojo (ID 260, clave "ir"): 1 = detecta, 0 = no detecta
-  const IR_URL = "https://cygnus.uniajc.edu.co/appis/ldispositivo.php?id=260&c=ir";
+  <section class="hist">
+    <div class="sec-t">
+      <h2>Historial de distancia <small>(últimas 40 lecturas)</small></h2>
+      <div class="acciones">
+        <select id="selHist" aria-label="Espacio del historial"></select>
+        <button class="linkbtn" id="limpiar">Limpiar gráfica</button>
+      </div>
+    </div>
+    <div class="chartbox"><canvas id="chart"></canvas></div>
+    <div class="leg" id="leg"></div>
+  </section>
 
-  async function actualizar() {
-    const card = document.getElementById("card");
-    try {
-      const resp = await fetch(API_URL + "&t=" + Date.now(), { cache: "no-store" });
-      const texto = (await resp.text()).trim();
-      const d = parseFloat(texto);
-      if (isNaN(d)) throw new Error(texto);
+  <footer>Datos leídos del servidor Cygnus · Proyecto Aplicaciones IoT</footer>
+</div>
 
-      const ocupado = d < DISTANCIA_OCUPADO;
-      card.className = "card " + (ocupado ? "ocupado" : "libre");
-      document.getElementById("estado").textContent = ocupado ? "OCUPADO" : "DISPONIBLE";
-      document.getElementById("dist").textContent = d.toFixed(1);
-      document.getElementById("meta").textContent =
-        "Última actualización: " + new Date().toLocaleTimeString("es-CO");
-    } catch (e) {
-      card.className = "card";
-      document.getElementById("estado").textContent = "Sin datos";
-      document.getElementById("meta").textContent = "Error al leer el sensor";
-    }
-  }
+<!-- Panel de configuración -->
+<div id="overlay"></div>
+<aside id="drawer" aria-hidden="true" aria-label="Configuración">
+  <div class="dr-head"><h2>⚙ Configuración</h2><button class="ibtn" id="cerrar" aria-label="Cerrar">✕</button></div>
+  <div class="dr-body">
+    <section class="grp">
+      <h3>Parámetros generales</h3>
+      <div class="fila"><label for="umbR">Umbral de ocupado (cm)</label>
+        <div class="ctl"><input type="range" id="umbR" min="5" max="200" step="1"><input class="n" type="number" id="umbN" min="1" max="400"></div></div>
+      <div class="fila"><label for="intN">Intervalo de actualización (s)</label>
+        <div class="ctl"><input class="n" type="number" id="intN" min="1" max="60"></div></div>
+      <div class="fila"><label>Cantidad de espacios</label>
+        <div class="stp"><button id="menos" aria-label="Quitar espacio">−</button><b id="cantN">2</b><button id="mas" aria-label="Agregar espacio">+</button></div></div>
+    </section>
+    <section class="grp">
+      <h3>Espacios del parqueadero</h3>
+      <div id="lista"></div>
+      <button class="addbtn" id="addEsp">+ Agregar espacio</button>
+    </section>
+  </div>
+  <div class="dr-foot">
+    <button class="btn" id="reset">Restablecer valores</button>
+    <label class="sw"><input type="checkbox" id="demo"> Modo demo</label>
+    <button class="btn primary" id="guardar">Guardar</button>
+  </div>
+</aside>
+<div id="toast"></div>
 
-  async function actualizarIR() {
-    const cont = document.getElementById("ir");
-    const el = document.getElementById("irEstado");
-    try {
-      const resp = await fetch(IR_URL + "&t=" + Date.now(), { cache: "no-store" });
-      const v = parseFloat((await resp.text()).trim());
-      if (isNaN(v)) throw new Error("sin dato");
-      const detecta = v >= 1;
-      cont.className = "ir" + (detecta ? " on" : "");
-      el.textContent = detecta ? "DETECTA VEHÍCULO" : "sin detección";
-    } catch (e) {
-      cont.className = "ir";
-      el.textContent = "--";
-    }
-  }
-
-  actualizar();
-  actualizarIR();
-  setInterval(actualizar, REFRESCO_MS);
-  setInterval(actualizarIR, REFRESCO_MS);
-</script>
+<script src="parqueadero.js"></script>
 </body>
 </html>
